@@ -1,7 +1,7 @@
 import Path from "path";
 import { glob } from "lib/helpers/glob";
 import { pathToPosix } from "shared/lib/helpers/path";
-import type { CartType } from "shared/lib/resources/types";
+import type { CartType, EnginePlatformType } from "shared/lib/resources/types";
 import type { PluginFileAttribution } from "lib/compiler/enginePlugins";
 
 export type BuildSourceOrigin =
@@ -28,11 +28,27 @@ export type BuildManifest = {
   cartType: CartType;
 };
 
+export const filterBuildFilesByPlatform = (
+  buildFiles: string[],
+  enginePlatform: EnginePlatformType,
+) => {
+  return buildFiles.filter((filename) => {
+    const normalizedFilename = filename.replace(/\\/g, "/");
+    const platformPath = normalizedFilename.match(
+      /(?:^|\/)src\/(?:(?:core|states)\/)?(gb|gg)\//,
+    );
+    return !platformPath || platformPath[1] === enginePlatform;
+  });
+};
+
 export const resolveBuildSources = async (
   buildRoot: string,
   attribution: PluginFileAttribution,
 ): Promise<BuildSource[]> => {
-  const sourceFiles = await glob("src/**/*.@(c|s)", { cwd: buildRoot });
+  const sourceFiles = filterBuildFilesByPlatform(
+    await glob("src/**/*.@(c|s)", { cwd: buildRoot }),
+    "gb",
+  );
 
   const sources = sourceFiles.map((sourceFile) => {
     const sourcePath = pathToPosix(sourceFile);
