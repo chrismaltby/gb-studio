@@ -70,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix issue where music editor could preview incorrect channel when sidebar instrument syncing mode was disabled [@pakyinwww](https://github.com/pakyinwww)
 - Fix issue where sprites were not being affected correctly by "Set Super GB Color Area" event in game preview [@pau-tomas](https://github.com/pau-tomas)
 - Fix issue where left and right audio channels were swapped in game preview, web export and music editor compared to real hardware, also fixes "Set Panning" music effect which had left and right speaker checkboxes inverted to compensate [@JimScope](https://github.com/JimScope)
+- Fix issue where VGM sound effects would drop wave channel (CH3) register writes (NR30-NR34), leaving CH3 only effects silent [@akysil](https://github.com/akysil)
 
 ## [4.3.2] - 2026-06-22
 
