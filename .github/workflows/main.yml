@@ -45,19 +45,19 @@ jobs:
         include:
           - name: mac
             label: macOS ARM
-            os: macos-14
+            os: macos-15
           - name: mac-intel
             label: macOS Intel
-            os: macos-14
+            os: macos-15
           - name: win32
             label: Windows 32-bit
-            os: ubuntu-latest
+            os: ubuntu-24.04
           - name: win64
             label: Windows 64-bit
-            os: ubuntu-latest
+            os: ubuntu-24.04
           - name: linux
             label: Linux
-            os: ubuntu-latest
+            os: ubuntu-24.04
           - name: linux-arm64
             label: Linux-arm64
             os: ubuntu-22.04-arm
