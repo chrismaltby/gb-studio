@@ -109,9 +109,9 @@ export const compileVGM = async (
       addr += 0x10;
       if (inRange(addr, 0x10, 0x16)) {
         setDefault(row, 0, {})[addr - 0x10] = data;
-      } else if (inRange(addr, 0x16, 0x20)) {
+      } else if (inRange(addr, 0x16, 0x1a)) {
         setDefault(row, 1, {})[addr - 0x15] = data;
-      } else if (inRange(addr, 0x1a, 0x1f)) {
+      } else if (inRange(addr, 0x1a, 0x20)) {
         setDefault(row, 2, {})[addr - 0x1a] = data;
       } else if (inRange(addr, 0x20, 0x24)) {
         setDefault(row, 3, {})[addr - 0x1f] = data;
@@ -189,7 +189,9 @@ export const compileVGM = async (
               tmp += `${decHex(val)},`;
             }
           }
-          if (mask !== j && (mask & 0b00001000) !== 0) {
+          // CH3 writes take effect without a retrigger (NR30 DAC, NR32 level)
+          // so keep them even when this frame has no NR34 write
+          if (mask !== j && ((mask & 0b00001000) !== 0 || j === 2)) {
             count += 1;
             result += `${binPrefix}${decBin(mask)},${tmp}`;
             channelMuteMask |= 1 << j;
