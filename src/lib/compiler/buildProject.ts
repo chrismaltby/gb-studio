@@ -15,7 +15,7 @@ type BuildOptions = {
   outputRoot: string;
   make?: boolean;
   debugEnabled?: boolean;
-  useCustomWebTemplate?: boolean;
+  isGameWindow?: boolean;
   progress: (msg: string) => void;
   warnings: (msg: string) => void;
 };
@@ -32,7 +32,7 @@ const buildProject = async (
     outputRoot = "/tmp/testing",
     romFilename,
     debugEnabled = false,
-    useCustomWebTemplate = true,
+    isGameWindow = false,
     make = true,
     progress = (_msg: string) => {},
     warnings = (_msg: string) => {},
@@ -70,7 +70,8 @@ const buildProject = async (
         destination: `${outputRoot}/build/web`,
         romFilename,
         romPath: `${outputRoot}/build/rom/${romFilename}`,
-        webTemplate: useCustomWebTemplate ? project.settings.webTemplate : "",
+        webTemplate: project.settings.webTemplate,
+        isGameWindow,
         warnings,
       });
     } else if (buildType === "pocket") {

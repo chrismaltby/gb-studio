@@ -4,6 +4,7 @@ import { glob } from "lib/helpers/glob";
 import { binjgbWasmRoot, defaultWebTemplateRoot } from "consts";
 import copy from "lib/helpers/fsCopy";
 import { pathToPosix } from "shared/lib/helpers/path";
+import { isHexString } from "shared/types";
 import type { ProjectResources } from "shared/lib/resources/types";
 import type { WebTemplateInfo } from "shared/lib/webTemplates/types";
 
@@ -267,6 +268,7 @@ export const exportWebBuild = async ({
   romFilename,
   romPath,
   webTemplate,
+  isGameWindow,
   warnings,
 }: {
   project: ProjectResources;
@@ -275,13 +277,17 @@ export const exportWebBuild = async ({
   romFilename: string;
   romPath: string;
   webTemplate?: string;
+  isGameWindow?: boolean;
   warnings: (msg: string) => void;
 }) => {
-  const templateRoot = await getWebTemplateRoot(
-    projectRoot,
-    webTemplate ?? project.settings.webTemplate ?? DEFAULT_WEB_TEMPLATE,
-    warnings,
-  );
+  const templateRoot = isGameWindow
+    ? defaultWebTemplateRoot
+    : await getWebTemplateRoot(
+        projectRoot,
+        webTemplate ?? project.settings.webTemplate ?? DEFAULT_WEB_TEMPLATE,
+        warnings,
+      );
+
   const manifest =
     (await readWebTemplateManifest(templateRoot)) ||
     (await readWebTemplateManifest(defaultWebTemplateRoot));
@@ -316,6 +322,7 @@ export const exportWebBuild = async ({
       romFilename,
       romPath,
       webTemplate: DEFAULT_WEB_TEMPLATE,
+      isGameWindow,
       warnings,
     });
     return;
@@ -335,19 +342,20 @@ export const exportWebBuild = async ({
   const projectName = sanitize(project.metadata.name);
   const author = sanitize(project.metadata.author);
   const colorsHead =
-    project.settings.colorMode !== "mono"
+    project.settings.colorMode !== "mono" &&
+    isHexString(project.settings.customColorsBlack)
       ? `<style type="text/css"> body { background-color:#${project.settings.customColorsBlack}; }</style>`
       : "";
-  const customHead = project.settings.customHead || "";
+  const customHead = !isGameWindow ? project.settings.customHead || "" : "";
 
   const htmlPath = Path.join(destination, "index.html");
   const romConfigPath = pathToPosix(Path.relative(destination, romOutputPath));
 
   const html = (await fs.readFile(htmlPath, "utf8"))
-    .replace(/___PROJECT_NAME___/g, projectName)
-    .replace(/___AUTHOR___/g, author)
-    .replace(/___COLORS_HEAD___/g, colorsHead)
-    .replace(/___PROJECT_HEAD___/g, customHead);
+    .replace(/___PROJECT_NAME___/g, () => projectName)
+    .replace(/___AUTHOR___/g, () => author)
+    .replace(/___COLORS_HEAD___/g, () => colorsHead)
+    .replace(/___PROJECT_HEAD___/g, () => customHead);
 
   await fs.writeFile(htmlPath, html);
   await fs.ensureDir(Path.dirname(configOutputPath));

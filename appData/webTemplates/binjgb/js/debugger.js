@@ -519,7 +519,7 @@ let ready = setInterval(() => {
       action: "initialized",
     });
 
-    API.events.debugger.data.subscribe((_, packet) => {
+    API.events.debugger.data.subscribe((packet) => {
       const { action, data } = packet;
 
       switch (action) {

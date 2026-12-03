@@ -1597,7 +1597,7 @@ ipcMain.handle(
         romFilename,
         tmpPath,
         debugEnabled,
-        useCustomWebTemplate: exportBuild,
+        isGameWindow: !exportBuild,
         progress,
         warnings,
       });

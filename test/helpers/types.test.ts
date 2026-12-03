@@ -6,6 +6,7 @@ import {
   isUndefined,
   isMaybeString,
   isMaybeNumber,
+  isHexString,
   ensureType,
   ensureTypeGenerator,
   ensurePromisedTypeGenerator,
@@ -159,6 +160,37 @@ describe("isMaybeNumber", () => {
     expect(isMaybeNumber(null)).toBe(false);
     expect(isMaybeNumber({})).toBe(false);
     expect(isMaybeNumber([])).toBe(false);
+  });
+});
+
+describe("isHexString", () => {
+  test.each(["0", "f", "abc", "abcdef", "ABCDEF", "aBcDeF", "123456789abcdef"])(
+    "should accept hexadecimal string %p",
+    (value) => {
+      expect(isHexString(value)).toBe(true);
+    },
+  );
+
+  test.each([
+    "",
+    "g",
+    "abcdefg",
+    "#abc",
+    "0xabc",
+    "-abc",
+    " abc",
+    "abc ",
+    "abc\n",
+    "abc; color: red",
+    "</style>",
+    123456,
+    true,
+    null,
+    undefined,
+    [],
+    {},
+  ])("should reject non-hexadecimal value %p", (value) => {
+    expect(isHexString(value)).toBe(false);
   });
 });
 

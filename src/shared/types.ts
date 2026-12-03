@@ -58,6 +58,10 @@ export const isMaybeNumber = (value: unknown): value is number | undefined => {
   return isNumber(value) || isUndefined(value);
 };
 
+export const isHexString = (value: unknown): value is string => {
+  return isString(value) && /^[0-9a-f]+$/i.test(value);
+};
+
 export const ensureType = <T>(
   value: unknown,
   fallback: T,
