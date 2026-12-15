@@ -812,6 +812,10 @@ export type ShowSceneScreenGridSetting = Static<
   typeof ShowSceneScreenGridSetting
 >;
 
+export const EnginePlatformType = Type.Union([Type.Literal("gb")]);
+
+export type EnginePlatformType = Static<typeof EnginePlatformType>;
+
 export const CartType = Type.Union([
   Type.Literal("mbc5"),
   Type.Literal("mbc3"),
