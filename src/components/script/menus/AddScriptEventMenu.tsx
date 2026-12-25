@@ -952,23 +952,25 @@ const AddScriptEventMenu = ({
     ],
   );
 
+  // Both lists are on screen while the menu slides between them, so clicks pass
+  // the category their index belongs to (-1 for the root list)
   const onSelectOption = useCallback(
-    (index: number) => {
+    (index: number, categoryIndex = selectedCategoryIndex) => {
       if (
         index === -1 ||
-        (selectedCategoryIndex === -1 && "options" in options[index])
+        (categoryIndex === -1 && "options" in options[index])
       ) {
         setSelectedCategoryIndex(index);
         setRenderedCategoryIndex(index);
         setSelectedIndex(0);
         inputRef.current?.focus();
-      } else if (selectedCategoryIndex === -1) {
+      } else if (categoryIndex === -1) {
         const option = options[index];
         if ("event" in option) {
           onAdd(option.event, option.defaultArgs);
         }
       } else {
-        const categoryOption = options[selectedCategoryIndex];
+        const categoryOption = options[categoryIndex];
         if ("options" in categoryOption) {
           const option = categoryOption.options[index];
           if ("event" in option) {
@@ -988,15 +990,15 @@ const AddScriptEventMenu = ({
   );
 
   const onToggleFavoriteOption = useCallback(
-    (index: number) => {
-      if (selectedCategoryIndex === -1) {
+    (index: number, categoryIndex = selectedCategoryIndex) => {
+      if (categoryIndex === -1) {
         const option = options[index];
         if ("event" in option) {
           onToggleFavouriteEventId(option.event.id);
           inputRef.current?.focus();
         }
       } else {
-        const categoryOption = options[selectedCategoryIndex];
+        const categoryOption = options[categoryIndex];
         if ("options" in categoryOption) {
           const option = categoryOption.options[index];
           if ("event" in option) {
@@ -1127,7 +1129,7 @@ const AddScriptEventMenu = ({
                     selectedCategoryIndex === optionIndex
                   }
                   onMouseOver={() => setSelectedIndex(optionIndex)}
-                  onClick={() => onSelectOption(optionIndex)}
+                  onClick={() => onSelectOption(optionIndex, -1)}
                   title={titleForOption(option)}
                 >
                   {searchTerm.length > 0 && highlightWords.length > 0 ? (
@@ -1160,7 +1162,7 @@ const AddScriptEventMenu = ({
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
-                              onToggleFavoriteOption(optionIndex);
+                              onToggleFavoriteOption(optionIndex, -1);
                             }}
                           >
                             <StarIcon />
@@ -1189,7 +1191,9 @@ const AddScriptEventMenu = ({
                       data-index={childOptionIndex}
                       selected={selectedIndex === childOptionIndex}
                       onMouseOver={() => setSelectedIndex(childOptionIndex)}
-                      onClick={() => onSelectOption(childOptionIndex)}
+                      onClick={() =>
+                        onSelectOption(childOptionIndex, renderCategoryIndex)
+                      }
                       title={titleForOption(childOption)}
                     >
                       {childOption.displayLabel ?? childOption.label}
@@ -1207,7 +1211,10 @@ const AddScriptEventMenu = ({
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            onToggleFavoriteOption(childOptionIndex);
+                            onToggleFavoriteOption(
+                              childOptionIndex,
+                              renderCategoryIndex,
+                            );
                           }}
                         >
                           <StarIcon />
